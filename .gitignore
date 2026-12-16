@@ -1,0 +1,7 @@
+/source/
+*.apk
+*.ipa
+*.p12
+*.jks
+.env
+/verify-*/

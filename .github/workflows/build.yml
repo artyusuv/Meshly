@@ -1,0 +1,47 @@
+name: Meshly iOS
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node prepare.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Xcode
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          cd source/iosApp
+          xcrun swiftc -frontend -parse iosApp/*.swift Shared/*.swift
+          xcrun swiftc -typecheck -target arm64-apple-ios16.2 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -parse-as-library Widgets/*.swift Shared/*.swift
+      - name: Compile Kotlin for iPhone
+        working-directory: source
+        run: |
+          export BUILT_PRODUCTS_DIR="$PWD/iosApp/build" CONTENTS_FOLDER_PATH=resources PLATFORM_NAME=iphoneos ARCHS=arm64
+          ./gradlew :composeApp:linkDebugFrameworkIosArm64 :composeApp:syncComposeResourcesForIos --no-daemon
+          mkdir -p composeApp/build/bin/iosArm64/releaseFramework
+          cp -R composeApp/build/bin/iosArm64/debugFramework/ComposeApp.framework composeApp/build/bin/iosArm64/releaseFramework/
+          test -n "$(find iosApp/build/resources -name '*.ttf' -print -quit)"
+      - name: Archive and validate
+        working-directory: source/iosApp
+        run: |
+          xcodegen generate
+          xcodebuild -quiet archive -project MeshExpressive.xcodeproj -scheme MeshExpressive -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$PWD/build/Meshly.xcarchive" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          mkdir Payload
+          cp -R build/Meshly.xcarchive/Products/Applications/MeshExpressive.app Payload/
+          app=Payload/MeshExpressive.app
+          test -s "$app/MeshExpressive"
+          test -s "$app/Assets.car"
+          test -s "$app/PlugIns/DiaryWidgets.appex/DiaryWidgets"
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = Meshly
+          zip -qr "$RUNNER_TEMP/Meshly.ipa" Payload
+          unzip -tq "$RUNNER_TEMP/Meshly.ipa"

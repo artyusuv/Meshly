@@ -1,0 +1,1746 @@
+{
+  ".github/workflows/ios-release.yml": [
+    {
+      "at": 87,
+      "remove": 1,
+      "insert": [
+        "          VERSION=$(/usr/libexec/PlistBuddy -c \"Print :CFBundleShortVersionString\" iosApp/iosApp/Info.plist)"
+      ]
+    },
+    {
+      "at": 92,
+      "remove": 1,
+      "insert": [
+        "          IPA_NAME=\"Meshly-${VERSION}-ios.ipa\""
+      ]
+    }
+  ],
+  "composeApp/build.gradle.kts": [
+    {
+      "at": 93,
+      "remove": 1,
+      "insert": [
+        "        applicationId = \"ru.meshly.diary\""
+      ]
+    },
+    {
+      "at": 96,
+      "remove": 2,
+      "insert": [
+        "        versionCode = 47",
+        "        versionName = \"1.1.1\""
+      ]
+    },
+    {
+      "at": 139,
+      "remove": 4,
+      "insert": [
+        "            packageName = \"Meshly\"",
+        "            packageVersion = \"1.1.1\"",
+        "            description = \"Дневник Meshly\"",
+        "            vendor = \"Meshly\""
+      ]
+    },
+    {
+      "at": 145,
+      "remove": 1,
+      "insert": [
+        "                packageName = \"meshly\""
+      ]
+    },
+    {
+      "at": 148,
+      "remove": 1,
+      "insert": [
+        "                menuGroup = \"Meshly\""
+      ]
+    },
+    {
+      "at": 169,
+      "remove": 1,
+      "insert": [
+        "                    .filter { it.isFile && it.name == \"Meshly\" && it.parentFile?.name == \"bin\" }"
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/AndroidManifest.xml": [
+    {
+      "at": 4,
+      "remove": 0,
+      "insert": [
+        "    <uses-permission android:name=\"android.permission.REQUEST_INSTALL_PACKAGES\" />"
+      ]
+    },
+    {
+      "at": 5,
+      "remove": 2,
+      "insert": [
+        "        android:allowBackup=\"false\"",
+        "        android:icon=\"@drawable/meshly\"",
+        "        android:label=\"Meshly\""
+      ]
+    },
+    {
+      "at": 8,
+      "remove": 0,
+      "insert": [
+        "        <provider android:name=\"androidx.core.content.FileProvider\" android:authorities=\"${applicationId}.fileprovider\" android:exported=\"false\" android:grantUriPermissions=\"true\">",
+        "            <meta-data android:name=\"android.support.FILE_PROVIDER_PATHS\" android:resource=\"@xml/share_paths\"/>",
+        "        </provider>"
+      ]
+    },
+    {
+      "at": 9,
+      "remove": 1,
+      "insert": [
+        "            android:name=\".MainActivity\" android:launchMode=\"singleTask\""
+      ]
+    },
+    {
+      "at": 15,
+      "remove": 0,
+      "insert": [
+        "            <intent-filter>",
+        "                <action android:name=\"android.intent.action.VIEW\" />",
+        "                <category android:name=\"android.intent.category.DEFAULT\" />",
+        "                <category android:name=\"android.intent.category.BROWSABLE\" />",
+        "                <data android:scheme=\"dnevnik-mes\" />",
+        "                <data android:scheme=\"dnevnik-myschool\" />",
+        "                <data android:scheme=\"diary-po\" />",
+        "                <data android:scheme=\"gosuslugi-school\" />",
+        "            </intent-filter>"
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/kotlin/ru/mesh/expressive/MainActivity.kt": [
+    {
+      "at": 4,
+      "remove": 0,
+      "insert": [
+        "import android.content.Intent",
+        "import ru.mesh.expressive.data.remote.AndroidPlatformHolder",
+        "import ru.mesh.expressive.data.remote.OAuthRedirectBus"
+      ]
+    },
+    {
+      "at": 12,
+      "remove": 0,
+      "insert": [
+        "        AndroidPlatformHolder.appContext = applicationContext",
+        "        if (savedInstanceState == null) redirect(intent)"
+      ]
+    },
+    {
+      "at": 16,
+      "remove": 0,
+      "insert": [
+        "",
+        "    override fun onNewIntent(intent: Intent) {",
+        "        super.onNewIntent(intent)",
+        "        redirect(intent)",
+        "    }",
+        "",
+        "    private fun redirect(incoming: Intent) {",
+        "        val uri = incoming.data ?: return",
+        "        if (incoming.action == Intent.ACTION_VIEW && uri.scheme in setOf(\"dnevnik-mes\", \"dnevnik-myschool\", \"diary-po\", \"gosuslugi-school\")) {",
+        "            OAuthRedirectBus.emit(uri.toString())",
+        "        }",
+        "    }"
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/kotlin/ru/mesh/expressive/data/remote/PlatformNetworkAuth.android.kt": [
+    {
+      "at": 48,
+      "remove": 1,
+      "insert": [
+        "actual fun getCurrentAppVersion(): String = \"1.1.1\""
+      ]
+    },
+    {
+      "at": 107,
+      "remove": 1,
+      "insert": [
+        "    android.util.Log.d(\"Meshly\", line)"
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/kotlin/ru/mesh/expressive/feature/cdz/CdzPlatformExport.android.kt": [
+    {
+      "at": 33,
+      "remove": 1,
+      "insert": [
+        "                        Environment.DIRECTORY_PICTURES + \"/Meshly\","
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/kotlin/ru/mesh/expressive/ui/components/PlatformAppUpdater.android.kt": [
+    {
+      "at": 76,
+      "remove": 1,
+      "insert": [
+        "                val outFile = File(updatesDir, \"meshly_$safeTag.apk\")"
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/kotlin/ru/mesh/expressive/ui/components/PlatformFileDownloader.android.kt": [
+    {
+      "at": 13,
+      "remove": 1,
+      "insert": [
+        "            \"Meshly\""
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/kotlin/ru/mesh/expressive/ui/components/PlatformTestWebView.android.kt": [
+    {
+      "at": 608,
+      "remove": 1,
+      "insert": [
+        "                    put(MediaStore.Images.Media.RELATIVE_PATH, \"${Environment.DIRECTORY_PICTURES}/Meshly\")"
+      ]
+    },
+    {
+      "at": 752,
+      "remove": 1,
+      "insert": [
+        "                subtitle = \"Фото в Pictures/Meshly, удобно для любых нейросетей\","
+      ]
+    }
+  ],
+  "composeApp/src/androidMain/kotlin/ru/mesh/expressive/ui/platform/PlatformFileOps.android.kt": [
+    {
+      "at": 33,
+      "remove": 1,
+      "insert": [
+        "        \"Meshly\""
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/App.kt": [
+    {
+      "at": 121,
+      "remove": 0,
+      "insert": [
+        "    ru.mesh.expressive.ui.screens.CompanionSync(mainViewModel)"
+      ]
+    },
+    {
+      "at": 129,
+      "remove": 1,
+      "insert": [
+        "            wallpaperAccentArgb = if (accentPresetId == ru.mesh.expressive.ui.theme.ACCENT_WALLPAPER_ID)",
+        "                ru.mesh.expressive.ui.screens.wallpaperSeed(activeWallpaperPath) ?: wallpaperAccentArgb",
+        "                else wallpaperAccentArgb,"
+      ]
+    },
+    {
+      "at": 174,
+      "remove": 0,
+      "insert": [
+        "                        if (ru.mesh.expressive.ui.screens.Extras.concealed) {",
+        "                            Surface(Modifier.fillMaxSize()) {",
+        "                                Box(Modifier.fillMaxSize().clickable { }, contentAlignment = Alignment.Center) {",
+        "                                    Button(onClick = { ru.mesh.expressive.ui.screens.Extras.concealed = false }) { Text(\"Показать дневник\") }",
+        "                                }",
+        "                            }",
+        "                        }"
+      ]
+    },
+    {
+      "at": 979,
+      "remove": 1,
+      "insert": [
+        "                                            if (!isMenuActive) IconButton("
+      ]
+    },
+    {
+      "at": 1652,
+      "remove": 1,
+      "insert": [
+        "    MainTab.DASHBOARD -> \"Meshly\""
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/data/local/SessionManager.kt": [
+    {
+      "at": 580,
+      "remove": 1,
+      "insert": [
+        "            return \"MESHLY\""
+      ]
+    },
+    {
+      "at": 948,
+      "remove": 1,
+      "insert": [
+        "            \"ai_endpoints_json\", \"auth_token\", \"auth_cookies\", \"cookie_session_login\", \"profile_id\", \"person_id\", \"student_id\", \"class_uid\","
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/data/model/MeshModels.kt": [
+    {
+      "at": 1866,
+      "remove": 1,
+      "insert": [
+        "    val preparedForDate: String? = null,",
+        "    val lessonId: Long? = null,",
+        "    val markId: String? = null,",
+        "    val lessonDate: String? = null"
+      ]
+    },
+    {
+      "at": 2013,
+      "remove": 0,
+      "insert": [
+        "            if (!isCollegeRegion) {",
+        "                add(SCHEDULE)",
+        "                add(HOMEWORK)",
+        "                add(RECENT_MARKS)",
+        "                add(GPA_CARD)",
+        "                add(MEALS_CARD)",
+        "                return@buildList",
+        "            }"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/data/remote/GitHubUpdateManager.kt": [
+    {
+      "at": 34,
+      "remove": 1,
+      "insert": [
+        "        private const val GITHUB_REPO = \"artyusuv/Meshly\""
+      ]
+    },
+    {
+      "at": 41,
+      "remove": 1,
+      "insert": [
+        "                header(\"User-Agent\", \"Meshly\")"
+      ]
+    },
+    {
+      "at": 133,
+      "remove": 1,
+      "insert": [
+        "                header(\"User-Agent\", \"Meshly\")"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/data/repository/AiRepository.kt": [
+    {
+      "at": 74,
+      "remove": 0,
+      "insert": [
+        "        if (endpoint.baseUrl == \"chatgpt:plan\") return@withContext ru.mesh.expressive.ui.screens.planAnswer(systemPrompt + \"\\n\" + userPrompt)"
+      ]
+    },
+    {
+      "at": 121,
+      "remove": 0,
+      "insert": [
+        "        if (endpoint.baseUrl == \"chatgpt:plan\") return@withContext ru.mesh.expressive.ui.screens.planAnswer(systemPrompt + \"\\n\" + userPrompt).onSuccess(onDelta)"
+      ]
+    },
+    {
+      "at": 256,
+      "remove": 1,
+      "insert": [
+        "        val hint = when (statusCode) {",
+        "            401 -> \"Проверь API-ключ\"",
+        "            402 -> \"Недостаточно средств или исчерпан лимит ключа\"",
+        "            403 -> \"Провайдер отклонил запрос\"",
+        "            429 -> \"Лимит запросов. Попробуй позже\"",
+        "            502, 503 -> \"Модель недоступна. Выбери другую\"",
+        "            else -> \"Ошибка запроса\"",
+        "        }",
+        "        return \"HTTP $statusCode · $hint\" + (message?.let { \" · \" + it.take(160) } ?: \"\")"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/data/repository/MeshRepository.kt": [
+    {
+      "at": 138,
+      "remove": 3,
+      "insert": [
+        "    // Launch links can be reissued on every visit. Keep different real IDs separate.",
+        "    val dedupedTests = mutableListOf<LessonMaterialItem>()",
+        "    fun identity(item: LessonMaterialItem) = item.materialUuid?.trim()?.lowercase()?.takeIf { it.isNotBlank() }",
+        "    fun stableLink(item: LessonMaterialItem) = item.url.orEmpty().substringBefore('#')",
+        "        .replace(Regex(\"(?i)([?&])(token|access_token|signature|expires|timestamp|session_id)=[^&]*\"), \"\")",
+        "    for (item in normalizedTests.sortedByDescending {",
+        "        (if (identity(it) != null) 4 else 0) + (if (!it.url.isNullOrBlank()) 2 else 0) +",
+        "            (if (it.homeworkEntryId != null) 1 else 0)",
+        "    }) {",
+        "        val existing = dedupedTests.indexOfFirst { old ->",
+        "            when {",
+        "                identity(item) != null && identity(old) != null -> identity(item) == identity(old)",
+        "                !item.title.trim().equals(old.title.trim(), ignoreCase = true) -> false",
+        "                item.homeworkEntryId != null && old.homeworkEntryId != null &&",
+        "                    item.homeworkEntryId != old.homeworkEntryId -> false",
+        "                else -> stableLink(item) == stableLink(old) || item.url.isNullOrBlank() || old.url.isNullOrBlank()",
+        "            }",
+        "        }",
+        "        if (existing < 0) dedupedTests.add(item) else {",
+        "            val old = dedupedTests[existing]",
+        "            dedupedTests[existing] = old.copy(",
+        "                url = old.url?.takeIf { it.isNotBlank() } ?: item.url,",
+        "                homeworkEntryId = old.homeworkEntryId ?: item.homeworkEntryId,",
+        "                isDone = old.isDone || item.isDone, needsReview = old.needsReview || item.needsReview,",
+        "                resultScoreText = old.resultScoreText ?: item.resultScoreText)",
+        "        }",
+        "    }"
+      ]
+    },
+    {
+      "at": 1373,
+      "remove": 1,
+      "insert": [
+        "                                preparedForDate = preparedFor,",
+        "                                lessonId = (str(\"lesson_schedule_item_id\") ?: str(\"schedule_item_id\")",
+        "                                    ?: str(\"lesson_id\"))?.toLongOrNull()?.takeIf { it > 0 },",
+        "                                markId = str(\"mark_id\") ?: str(\"new_mark_id\"),",
+        "                                lessonDate = (str(\"lesson_date\") ?: str(\"date_of_lesson\"))?.take(10)"
+      ]
+    },
+    {
+      "at": 1411,
+      "remove": 0,
+      "insert": [
+        "                        markId = m.id.takeIf { it.isNotBlank() },",
+        "                        lessonDate = m.date,"
+      ]
+    },
+    {
+      "at": 3606,
+      "remove": 3,
+      "insert": [
+        "                        val receipt = order.receiptTitle()"
+      ]
+    },
+    {
+      "at": 3612,
+      "remove": 1,
+      "insert": [
+        "                        val dateFormatted = receiptDate(rawDate)"
+      ]
+    },
+    {
+      "at": 3615,
+      "remove": 1,
+      "insert": [
+        "                            title = receipt,"
+      ]
+    },
+    {
+      "at": 4052,
+      "remove": 1,
+      "insert": [
+        "            val hwText = dto.lessonHomeworks.orEmpty().mapNotNull { deduplicateHomeworkText(it.homework) }",
+        "                .distinct().joinToString(\"\\n\").takeIf { it.isNotBlank() }"
+      ]
+    },
+    {
+      "at": 5433,
+      "remove": 1,
+      "insert": [
+        "                val hw = b.lessonHomeworks.orEmpty().mapNotNull { deduplicateHomeworkText(it.homework) }",
+        "                .distinct().joinToString(\"\\n\").takeIf { it.isNotBlank() }"
+      ]
+    },
+    {
+      "at": 6009,
+      "remove": 1,
+      "insert": [
+        "                    materialsCount = mergedFiles.size + mergedTests.size"
+      ]
+    },
+    {
+      "at": 7297,
+      "remove": 1,
+      "insert": [
+        "        val sortedPlanned = plannedList.filter { it.date >= todayStr }.distinctBy { it.date }.sortedBy { it.date }"
+      ]
+    },
+    {
+      "at": 7316,
+      "remove": 1,
+      "insert": [
+        "                val isPlan = dStr >= todayStr && (l.reasonId == 6 || l.reasonId == 9 || l.notified == true || attDay?.notified == true)"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/feature/cdz/CdzAiAssistantSheet.kt": [
+    {
+      "at": 428,
+      "remove": 1,
+      "insert": [
+        "                        \"Сохранит фото ($preparedImagesCount шт.) в Pictures/Meshly\""
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/feature/cdz/CdzNativeScreen.kt": [
+    {
+      "at": 165,
+      "remove": 1,
+      "insert": [
+        "    val aiEndpoint = if (ru.mesh.expressive.ui.screens.Extras.enabled(ru.mesh.expressive.ui.screens.Extra.CDZ))",
+        "        ru.mesh.expressive.ui.screens.activeAi(viewModel.aiEndpoints) else null"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/DesktopShell.kt": [
+    {
+      "at": 154,
+      "remove": 1,
+      "insert": [
+        "                        text = \"Meshly\","
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/DockComponents.kt": [
+    {
+      "at": 194,
+      "remove": 1,
+      "insert": [
+        "    val isGlassDock = wallpaperState.bitmap != null || dockOpacity < 0.99f"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/LessonDetailBottomSheet.kt": [
+    {
+      "at": 40,
+      "remove": 0,
+      "insert": [
+        "import coil3.network.NetworkHeaders",
+        "import coil3.network.httpHeaders"
+      ]
+    },
+    {
+      "at": 133,
+      "remove": 0,
+      "insert": [
+        "        val full = ru.mesh.expressive.ui.screens.Extras.enabled(ru.mesh.expressive.ui.screens.Extra.EXPAND)"
+      ]
+    },
+    {
+      "at": 134,
+      "remove": 0,
+      "insert": [
+        "            modifier = if (full) Modifier.fillMaxHeight().statusBarsPadding() else Modifier,"
+      ]
+    },
+    {
+      "at": 137,
+      "remove": 1,
+      "insert": [
+        "            shape = if (full) androidx.compose.ui.graphics.RectangleShape else ExpressiveBottomSheetShape,"
+      ]
+    },
+    {
+      "at": 1397,
+      "remove": 1,
+      "insert": [
+        "                                    val url = resolveWorkUrl(file.fileUrl.orEmpty())"
+      ]
+    },
+    {
+      "at": 1401,
+      "remove": 1,
+      "insert": [
+        "                                    val isImage = ext.startsWith(\"image/\") || file.fileName.orEmpty().substringAfterLast('.').lowercase() in listOf(\"jpg\", \"jpeg\", \"png\", \"webp\", \"heic\") || ext in listOf(\"jpg\", \"jpeg\", \"png\", \"webp\", \"gif\", \"bmp\") ||"
+      ]
+    },
+    {
+      "at": 1423,
+      "remove": 0,
+      "insert": [
+        "                                                    .httpHeaders(workHeaders(url.orEmpty(), viewModel.currentAuthToken))"
+      ]
+    },
+    {
+      "at": 1521,
+      "remove": 0,
+      "insert": [
+        "                                        .httpHeaders(workHeaders(previewImageUrl.orEmpty(), viewModel.currentAuthToken))"
+      ]
+    },
+    {
+      "at": 2240,
+      "remove": 0,
+      "insert": [
+        "",
+        "internal fun resolveWorkUrl(raw: String): String {",
+        "    val value = raw.trim()",
+        "    return when {",
+        "        value.startsWith(\"//\") -> \"https:\" + value",
+        "        value.startsWith(\"/\") -> \"https://school.mos.ru\" + value",
+        "        value.startsWith(\"api/\") -> \"https://school.mos.ru/\" + value",
+        "        else -> value",
+        "    }",
+        "}",
+        "",
+        "internal fun workHeaders(url: String, token: String?): NetworkHeaders {",
+        "    val headers = NetworkHeaders.Builder()",
+        "    if (listOf(\"https://school.mos.ru/\", \"https://uchebnik.mos.ru/\", \"https://dnevnik.mos.ru/\").any { url.startsWith(it) }) {",
+        "        headers.add(\"Referer\", \"https://school.mos.ru/\")",
+        "        if (!token.isNullOrBlank()) headers.add(\"Authorization\", \"Bearer \" + token.removePrefix(\"Bearer \"))",
+        "    }",
+        "    return headers.build()",
+        "}"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/PlatformAppIconSwitcher.kt": [
+    {
+      "at": 15,
+      "remove": 1,
+      "insert": [
+        "        title = \"Meshly\","
+      ]
+    },
+    {
+      "at": 36,
+      "remove": 1,
+      "insert": [
+        "        title = \"Особая\","
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/TeacherAttachmentsSection.kt": [
+    {
+      "at": 3,
+      "remove": 0,
+      "insert": [
+        "import coil3.network.httpHeaders"
+      ]
+    },
+    {
+      "at": 41,
+      "remove": 0,
+      "insert": [
+        "    var photo by remember(files) { mutableStateOf<String?>(null) }",
+        "    photo?.let { link ->",
+        "        androidx.compose.ui.window.Dialog(onDismissRequest = { photo = null },",
+        "            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {",
+        "            var failed by remember(link) { mutableStateOf(false) }",
+        "            Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding(),",
+        "                contentAlignment = Alignment.Center) {",
+        "                coil3.compose.AsyncImage(",
+        "                    model = coil3.request.ImageRequest.Builder(coil3.compose.LocalPlatformContext.current)",
+        "                        .data(link).httpHeaders(workHeaders(link, viewModel.currentAuthToken)).build(),",
+        "                    contentDescription = \"Вложение учителя\", modifier = Modifier.fillMaxSize(),",
+        "                    onError = { failed = true })",
+        "                if (failed) Text(\"Не удалось открыть фото. Обнови задание и попробуй снова.\", Modifier.padding(24.dp), color = Color.White)",
+        "                FilledTonalButton(onClick = { photo = null }, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)) { Text(\"Закрыть\") }",
+        "            }",
+        "        }",
+        "    }"
+      ]
+    },
+    {
+      "at": 139,
+      "remove": 1,
+      "insert": [
+        "                                if (fileMat.typeName.startsWith(\"Изображение\") ||",
+        "                                    listOf(fileMat.title, url.substringBefore('?')).any {",
+        "                                        it.substringAfterLast('.').lowercase() in listOf(\"jpg\",\"jpeg\",\"png\",\"heic\",\"webp\",\"gif\")",
+        "                                    }) {",
+        "                                    photo = resolveWorkUrl(url)",
+        "                                } else if (isWebScenario) {"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/TopPullNavigationMenu.kt": [
+    {
+      "at": 145,
+      "remove": 7,
+      "insert": []
+    },
+    {
+      "at": 325,
+      "remove": 0,
+      "insert": [
+        "    // The full list can be taller than the shortcuts on the next open.",
+        "    androidx.compose.runtime.DisposableEffect(state) {",
+        "        onDispose { state.hasMeasured = false }",
+        "    }",
+        "    var showAll by remember { mutableStateOf(false) }",
+        "    val quick = sections.flatMap { it.entries }.filter {",
+        "        it.tab in setOf(MainTab.MEALS, MainTab.MOSKVENOK, MainTab.ATTENDANCE, MainTab.CLASSMATES)",
+        "    }",
+        "    val hasMore = quick.isNotEmpty() && sections.sumOf { it.entries.size } > quick.size",
+        "    val visible = if (hasMore && !showAll) listOf(NavMenuSection(\"БЫСТРЫЙ ДОСТУП\", quick)) else sections"
+      ]
+    },
+    {
+      "at": 326,
+      "remove": 0,
+      "insert": [
+        "    LaunchedEffect(showAll) { scrollState.scrollTo(0) }"
+      ]
+    },
+    {
+      "at": 337,
+      "remove": 1,
+      "insert": []
+    },
+    {
+      "at": 342,
+      "remove": 0,
+      "insert": [
+        "            state.pendingOpen = false"
+      ]
+    },
+    {
+      "at": 420,
+      "remove": 0,
+      "insert": [
+        "                            val resizeOpenMenu = state.isOpen && state.hasMeasured && !state.isDragging && !state.pendingOpen"
+      ]
+    },
+    {
+      "at": 421,
+      "remove": 0,
+      "insert": [
+        "                            if (resizeOpenMenu) coroutineScope.launch { state.heightAnim.snapTo(state.maxDragPx) }"
+      ]
+    },
+    {
+      "at": 495,
+      "remove": 1,
+      "insert": [
+        "                    visible.forEach { section ->"
+      ]
+    },
+    {
+      "at": 532,
+      "remove": 0,
+      "insert": [
+        "                    if (hasMore) {",
+        "                        androidx.compose.material3.FilledTonalButton(",
+        "                            onClick = { showAll = !showAll },",
+        "                            modifier = Modifier.fillMaxWidth()",
+        "                        ) { Text(if (showAll) \"Свернуть\" else \"Все разделы\") }",
+        "                    }"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/UpdateAvailableDialog.kt": [
+    {
+      "at": 177,
+      "remove": 1,
+      "insert": [
+        "                        text = if (progress > 0f) \"Загрузка обновления: ${(progress * 100).toInt()}%\" else \"Подготовка к скачиванию...\","
+      ]
+    },
+    {
+      "at": 268,
+      "remove": 0,
+      "insert": [
+        "                        getOsTypeName() == \"ios\" && !targetDownloadUrl.isNullOrBlank() -> \"Передать IPA\""
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/components/VacationsSection.kt": [
+    {
+      "at": 156,
+      "remove": 1,
+      "insert": [
+        "                            text = if (dateRange.isNotBlank()) dateRange else \"Учебные периоды и каникулы\","
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/AiSettingsSection.kt": [
+    {
+      "at": 296,
+      "remove": 0,
+      "insert": [
+        "                if (existing == null) {",
+        "                    androidx.compose.material3.OutlinedButton(",
+        "                        enabled = !loadingModels && apiKey.isBlank(),",
+        "                        onClick = {",
+        "                            name = \"OpenRouter Free\"",
+        "                            baseUrl = \"https://openrouter.ai/api/v1\"",
+        "                            model = \"openrouter/free\"",
+        "                            models = emptyList()",
+        "                            modelsError = null",
+        "                        }",
+        "                    ) { Text(\"Заполнить для OpenRouter Free\") }",
+        "                    Text(\"Бесплатные модели меняются. Запрос получает внешний провайдер. Нужен ключ OpenRouter.\",",
+        "                        style = MaterialTheme.typography.bodySmall)",
+        "                }"
+      ]
+    },
+    {
+      "at": 313,
+      "remove": 1,
+      "insert": [
+        "                    enabled = !loadingModels,",
+        "                    onValueChange = {",
+        "                        if (baseUrl != it) {",
+        "                            apiKey = \"\"",
+        "                            models = emptyList()",
+        "                            modelsError = null",
+        "                        }",
+        "                        baseUrl = it",
+        "                    },"
+      ]
+    },
+    {
+      "at": 383,
+      "remove": 1,
+      "insert": [
+        "                        Text(if (loadingModels) \"Загрузка\" else \"Найти модели\")"
+      ]
+    },
+    {
+      "at": 406,
+      "remove": 0,
+      "insert": [
+        "                    var query by remember(models) { mutableStateOf(\"\") }",
+        "                    var filter by remember(models, normalizedBase) { mutableStateOf(\"Все\") }",
+        "                    var page by remember(models, query, filter) { mutableStateOf(0) }",
+        "                    val matches = remember(models, query, filter) {",
+        "                        models.distinct().filter { id ->",
+        "                            val free = id.endsWith(\":free\") || id == \"openrouter/free\"",
+        "                            id.contains(query.trim(), ignoreCase = true) && when (filter) {",
+        "                                \"Бесплатные\" -> free",
+        "                                \"Остальные\" -> !free",
+        "                                else -> true",
+        "                            }",
+        "                        }",
+        "                    }",
+        "                    OutlinedTextField(value = query, onValueChange = { query = it },",
+        "                        label = { Text(\"Модель или разработчик\") },",
+        "                        singleLine = true, modifier = Modifier.fillMaxWidth())",
+        "                    if (normalizedBase.contains(\"openrouter.ai\")) {",
+        "                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {",
+        "                            listOf(\"Все\", \"Бесплатные\", \"Остальные\").forEach { option ->",
+        "                                FilterChip(selected = option == filter, onClick = { filter = option },",
+        "                                    label = { Text(option) })",
+        "                            }",
+        "                        }",
+        "                    }",
+        "                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {",
+        "                        TextButton(enabled = page > 0, onClick = { page-- }) { Text(\"Назад\") }",
+        "                        Text(if (matches.isEmpty()) \"Нет моделей\" else",
+        "                            (page + 1).toString() + \" / \" + ((matches.size + 4) / 5),",
+        "                            modifier = Modifier.padding(vertical = 12.dp))",
+        "                        TextButton(enabled = (page + 1) * 5 < matches.size, onClick = { page++ }) { Text(\"Далее\") }",
+        "                    }"
+      ]
+    },
+    {
+      "at": 410,
+      "remove": 1,
+      "insert": [
+        "                        matches.drop(page * 5).take(5).forEach { id ->"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/AttendanceScreen.kt": [
+    {
+      "at": 7,
+      "remove": 0,
+      "insert": [
+        "import ru.mesh.expressive.data.repository.currentPlans"
+      ]
+    },
+    {
+      "at": 46,
+      "remove": 1,
+      "insert": [
+        "    val summary by viewModel.attendance.collectAsState()",
+        "    val today = ru.mesh.expressive.data.repository.KmpDateHelpers.today().toString()",
+        "    val attendance = remember(summary, today) { summary.currentPlans(today) }"
+      ]
+    },
+    {
+      "at": 57,
+      "remove": 1,
+      "insert": [
+        "                    day.hasIllness || (day.isExcused && day.summary.isNotBlank() && day.plannedAbsence == null) -> day"
+      ]
+    },
+    {
+      "at": 76,
+      "remove": 0,
+      "insert": [
+        "    var limit by remember(activeFilter) { mutableStateOf(14) }"
+      ]
+    },
+    {
+      "at": 133,
+      "remove": 3,
+      "insert": [
+        "                                    count % 10 == 1 && count % 100 != 11 -> \"$count пропуск\"",
+        "                                    count % 10 in 2..4 && (count % 100 < 10 || count % 100 >= 20) -> \"$count пропуска\"",
+        "                                    else -> \"$count пропусков\""
+      ]
+    },
+    {
+      "at": 293,
+      "remove": 1,
+      "insert": [
+        "            items(filteredDays.take(limit)) { dayRecord ->"
+      ]
+    },
+    {
+      "at": 296,
+      "remove": 0,
+      "insert": [
+        "            if (limit < filteredDays.size) {",
+        "                item {",
+        "                    OutlinedButton(onClick = { limit += 14 }, modifier = Modifier.fillMaxWidth()) {",
+        "                        Text(\"Показать ещё · осталось \" + (filteredDays.size - limit))",
+        "                    }",
+        "                }",
+        "            }"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/AuthScreen.kt": [
+    {
+      "at": 641,
+      "remove": 1,
+      "insert": [
+        "                text = \"Meshly\","
+      ]
+    },
+    {
+      "at": 647,
+      "remove": 10,
+      "insert": []
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/DashboardScreen.kt": [
+    {
+      "at": 4,
+      "remove": 0,
+      "insert": [
+        "import androidx.compose.animation.animateContentSize"
+      ]
+    },
+    {
+      "at": 163,
+      "remove": 0,
+      "insert": [
+        "        tools = { DiaryTools(viewModel) },"
+      ]
+    },
+    {
+      "at": 178,
+      "remove": 1,
+      "insert": [
+        "            Triple(\"TRIMESTERS\", \"Триместр\", \"Текущий триместр\"),",
+        "            Triple(\"SEMESTERS\", \"Полугодие\", \"Текущее полугодие\"),",
+        "            Triple(\"MODULES\", \"Модуль\", \"Текущий модуль\"),",
+        "            Triple(\"AUTO\", \"По данным школы\", \"Определять период автоматически\")"
+      ]
+    },
+    {
+      "at": 211,
+      "remove": 2,
+      "insert": [
+        "                        \"QUARTERS\", \"TRIMESTERS\", \"SEMESTERS\", \"MODULES\", \"AUTO\" -> dashboardGpaScope == \"PERIOD\" && studyPeriodMode == key"
+      ]
+    },
+    {
+      "at": 227,
+      "remove": 6,
+      "insert": [
+        "                                        \"QUARTERS\", \"TRIMESTERS\", \"SEMESTERS\", \"MODULES\", \"AUTO\" -> {",
+        "                                            viewModel.setStudyPeriodMode(key)"
+      ]
+    },
+    {
+      "at": 308,
+      "remove": 0,
+      "insert": [
+        "    tools: (@Composable () -> Unit)? = null,"
+      ]
+    },
+    {
+      "at": 450,
+      "remove": 0,
+      "insert": [
+        "                if (tools != null && !isEditMode) item(key = \"tools\", span = { GridItemSpan(2) }) { tools() }"
+      ]
+    },
+    {
+      "at": 902,
+      "remove": 1,
+      "insert": [
+        "                                else -> \"Meshly\""
+      ]
+    },
+    {
+      "at": 1004,
+      "remove": 0,
+      "insert": [
+        "                            studyPeriodMode == \"SEMESTERS\" -> \"Полугодие\"",
+        "                            studyPeriodMode == \"MODULES\" -> \"Модуль\""
+      ]
+    },
+    {
+      "at": 1214,
+      "remove": 2,
+      "insert": [
+        "                    Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {",
+        "                        var expanded by remember(dashboardDay, currentSchedule) { mutableStateOf(false) }",
+        "                        val now by produceState(Clock.System.now(), dashboardDay) {",
+        "                            while (dashboardDay == DashboardDay.TODAY) {",
+        "                                value = Clock.System.now()",
+        "                                kotlinx.coroutines.delay(15_000L)",
+        "                            }",
+        "                        }",
+        "                        val clock = now.toLocalDateTime(TimeZone.currentSystemDefault())",
+        "                        val minute = clock.hour * 60 + clock.minute",
+        "                        val focus = if (dashboardDay == DashboardDay.TODAY) {",
+        "                            currentSchedule.indexOfFirst {",
+        "                                !it.isCanceled && (lessonMinute(it.endTime) ?: -1) > minute",
+        "                            }.coerceAtLeast(0)",
+        "                        } else 0",
+        "                        val next = currentSchedule[focus]",
+        "                        val until = (lessonMinute(next.startTime) ?: -1) - minute",
+        "                        if (!isEditMode && dashboardDay == DashboardDay.TODAY &&",
+        "                            next.date == clock.date.toString() && !next.isCanceled && until in 1..45) {",
+        "                            Surface(",
+        "                                onClick = { onOpenLessonDetails(next) },",
+        "                                shape = RoundedCornerShape(22.dp),",
+        "                                color = MaterialTheme.colorScheme.primaryContainer,",
+        "                                modifier = Modifier.fillMaxWidth()",
+        "                            ) {",
+        "                                Column(Modifier.padding(16.dp)) {",
+        "                                    Text(\"Через \" + until + \" мин · \" + next.startTime,",
+        "                                        style = MaterialTheme.typography.labelLarge)",
+        "                                    Text(listOf(next.subject, next.room).filter { it.isNotBlank() }.joinToString(\" · \"),",
+        "                                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)",
+        "                                }",
+        "                            }",
+        "                        }",
+        "                        val start = focus.coerceAtMost((currentSchedule.size - 3).coerceAtLeast(0))",
+        "                        val preview = if (expanded || isEditMode) currentSchedule else currentSchedule.drop(start).take(3)",
+        "                        preview.forEach { lesson ->"
+      ]
+    },
+    {
+      "at": 1222,
+      "remove": 0,
+      "insert": [
+        "                        if (!isEditMode && currentSchedule.size > 3) {",
+        "                            FilledTonalButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {",
+        "                                Text(if (expanded) \"Свернуть\" else \"Все уроки · \" + currentSchedule.size)",
+        "                            }",
+        "                        }"
+      ]
+    },
+    {
+      "at": 1293,
+      "remove": 0,
+      "insert": [
+        "internal fun lessonMinute(time: String): Int? {",
+        "    val parts = time.split(\":\")",
+        "    val hour = parts.first().toIntOrNull()?.takeIf { it in 0..23 } ?: return null",
+        "    val minute = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 0..59 } ?: return null",
+        "    return hour * 60 + minute",
+        "}",
+        ""
+      ]
+    },
+    {
+      "at": 1491,
+      "remove": 1,
+      "insert": [
+        "                if (isOngoing && Extras.enabled(Extra.PROGRESS)) {"
+      ]
+    },
+    {
+      "at": 1550,
+      "remove": 1,
+      "insert": [
+        "                                text = Extras.subject(lesson.subject),"
+      ]
+    },
+    {
+      "at": 1625,
+      "remove": 1,
+      "insert": [
+        "                    Text("
+      ]
+    },
+    {
+      "at": 1653,
+      "remove": 1,
+      "insert": [
+        "                if (isOngoing && Extras.enabled(Extra.PROGRESS)) {"
+      ]
+    },
+    {
+      "at": 1734,
+      "remove": 1,
+      "insert": [
+        "                        text = Extras.subject(lesson.subject),"
+      ]
+    },
+    {
+      "at": 1794,
+      "remove": 1,
+      "insert": [
+        "                            Text("
+      ]
+    },
+    {
+      "at": 1796,
+      "remove": 0,
+      "insert": [
+        "                                maxLines = 2,",
+        "                                overflow = TextOverflow.Ellipsis,"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/EventsFeedScreen.kt": [
+    {
+      "at": 4,
+      "remove": 0,
+      "insert": [
+        "import androidx.compose.foundation.clickable",
+        "import kotlinx.coroutines.launch"
+      ]
+    },
+    {
+      "at": 42,
+      "remove": 0,
+      "insert": [
+        "    val scope = rememberCoroutineScope()",
+        "    var request by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }",
+        "    var unresolved by remember { mutableStateOf(false) }",
+        "    if (unresolved) {",
+        "        AlertDialog(",
+        "            onDismissRequest = { unresolved = false },",
+        "            title = { Text(\"Не удалось найти урок\") },",
+        "            text = { Text(\"Проверьте подключение и расписание. В событии может не хватать данных для точного перехода.\") },",
+        "            confirmButton = { TextButton(onClick = { unresolved = false }) { Text(\"Понятно\") } }",
+        "        )",
+        "    }"
+      ]
+    },
+    {
+      "at": 44,
+      "remove": 0,
+      "insert": [
+        "        onEvent = { event ->",
+        "            request?.cancel()",
+        "            request = scope.launch { unresolved = !viewModel.openFeedEvent(event) }",
+        "        },"
+      ]
+    },
+    {
+      "at": 53,
+      "remove": 1,
+      "insert": [
+        "    onRefresh: () -> Unit,",
+        "    onEvent: (FeedEventItem) -> Unit = {}"
+      ]
+    },
+    {
+      "at": 107,
+      "remove": 1,
+      "insert": [
+        "                    FeedEventCard(item = item) { onEvent(item) }"
+      ]
+    },
+    {
+      "at": 115,
+      "remove": 1,
+      "insert": [
+        "private fun FeedEventCard(item: FeedEventItem, onClick: () -> Unit) {"
+      ]
+    },
+    {
+      "at": 128,
+      "remove": 1,
+      "insert": [
+        "        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/MarksScreen.kt": [
+    {
+      "at": 748,
+      "remove": 1,
+      "insert": []
+    },
+    {
+      "at": 757,
+      "remove": 10,
+      "insert": [
+        "    var expanded by remember { mutableStateOf(false) }",
+        "    Box(modifier.fillMaxWidth()) {",
+        "        FilledTonalButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {",
+        "            Text(selectedPeriod.title, modifier = Modifier.weight(1f))",
+        "            Text(\"Сменить ▾\")",
+        "        }",
+        "        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {",
+        "            periods.forEach { period ->",
+        "                DropdownMenuItem(",
+        "                    text = {",
+        "                        Column {",
+        "                            Text(period.title + if (period.isCurrent) \" · сейчас\" else \"\")",
+        "                            if (period.startDate.isNotBlank()) Text(",
+        "                                period.startDate + \" — \" + period.endDate,",
+        "                                style = MaterialTheme.typography.bodySmall)",
+        "                        }",
+        "                    },",
+        "                    trailingIcon = { if (period == selectedPeriod) Text(\"✓\") },",
+        "                    onClick = { expanded = false; onPeriodSelected(period) }",
+        "                )",
+        "            }",
+        "        }",
+        "    }"
+      ]
+    },
+    {
+      "at": 1220,
+      "remove": 1,
+      "insert": [
+        "                        canForecast && Extras.enabled(Extra.FORECAST) -> \"${subjectSummary.marks.size} оценок • Прогноз: $predictedMark\""
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/MealsScreen.kt": [
+    {
+      "at": 189,
+      "remove": 1,
+      "insert": [
+        "                    horizontalArrangement = Arrangement.spacedBy(12.dp)"
+      ]
+    },
+    {
+      "at": 191,
+      "remove": 6,
+      "insert": [
+        "                    Icon(",
+        "                        imageVector = Icons.Rounded.Restaurant,",
+        "                        contentDescription = null,",
+        "                        tint = if (meals.hotMealSubscribed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,",
+        "                        modifier = Modifier.size(24.dp)",
+        "                    )",
+        "                    Column {",
+        "                        Text(",
+        "                            text = \"Горячее питание\",",
+        "                            style = MaterialTheme.typography.titleMedium,",
+        "                            fontWeight = FontWeight.Bold"
+      ]
+    },
+    {
+      "at": 198,
+      "remove": 19,
+      "insert": []
+    },
+    {
+      "at": 218,
+      "remove": 4,
+      "insert": [
+        "                            text = if (meals.hotMealSubscribed) \"Комплексный обед подключен\" else \"Комплексный обед не подключен\",",
+        "                            style = MaterialTheme.typography.bodySmall,"
+      ]
+    },
+    {
+      "at": 366,
+      "remove": 0,
+      "insert": [
+        "                                modifier = Modifier.padding(end = 12.dp),"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/RatingScreen.kt": [
+    {
+      "at": 534,
+      "remove": 1,
+      "insert": [
+        "                                text = \"Пока без оценок за период\","
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/ScheduleScreen.kt": [
+    {
+      "at": 812,
+      "remove": 1,
+      "insert": [
+        "                                text = Extras.subject(lesson.subject),"
+      ]
+    },
+    {
+      "at": 990,
+      "remove": 1,
+      "insert": [
+        "                    Text("
+      ]
+    },
+    {
+      "at": 1143,
+      "remove": 1,
+      "insert": [
+        "                        text = Extras.subject(lesson.subject),"
+      ]
+    },
+    {
+      "at": 1310,
+      "remove": 1,
+      "insert": [
+        "                            Text("
+      ]
+    },
+    {
+      "at": 1312,
+      "remove": 0,
+      "insert": [
+        "                                maxLines = 2,",
+        "                                overflow = TextOverflow.Ellipsis,"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/SettingsScreen.kt": [
+    {
+      "at": 596,
+      "remove": 3,
+      "insert": []
+    },
+    {
+      "at": 603,
+      "remove": 1,
+      "insert": [
+        "                        subtitle = \"Эффект упругости интерфейса при нажатиях\","
+      ]
+    },
+    {
+      "at": 926,
+      "remove": 1,
+      "insert": [
+        "                            Text(\"За текущий учебный период или за весь год\", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)"
+      ]
+    },
+    {
+      "at": 959,
+      "remove": 1,
+      "insert": [
+        "                ExpressiveSegmentedCard(index = 0, count = 3, highlighted = highlightedSettingKey == \"cfg_updates\") {"
+      ]
+    },
+    {
+      "at": 1046,
+      "remove": 1,
+      "insert": [
+        "                            subtitle = \"При выставлении оценки за период или год\","
+      ]
+    },
+    {
+      "at": 1169,
+      "remove": 0,
+      "insert": [
+        "            if (companionBridge != null) item { PlanLogin() }"
+      ]
+    },
+    {
+      "at": 1204,
+      "remove": 1,
+      "insert": [
+        "                ExpressiveSegmentedCard(index = 1, count = 3) {",
+        "                    SettingsToggleRow(icon = Icons.Rounded.SystemUpdate, title = \"Искать новые версии\",",
+        "                        subtitle = \"Проверять релизы Meshly на GitHub при запуске\",",
+        "                        isChecked = isAutoUpdatesAndCounterEnabled,",
+        "                        onCheckedChange = { viewModel.toggleAutoUpdatesAndCounter(it) })",
+        "                }",
+        "                ExpressiveSegmentedCard(index = 2, count = 3) {"
+      ]
+    },
+    {
+      "at": 1401,
+      "remove": 1,
+      "insert": [
+        "                        text = \"Meshly\","
+      ]
+    },
+    {
+      "at": 1406,
+      "remove": 1,
+      "insert": [
+        "                        text = \"Версия \" + ru.mesh.expressive.data.remote.getCurrentAppVersion(),"
+      ]
+    },
+    {
+      "at": 1411,
+      "remove": 1,
+      "insert": [
+        "                        text = \"t.me/meshly_mod\","
+      ]
+    },
+    {
+      "at": 1419,
+      "remove": 0,
+      "insert": [
+        "        featureSections(companionBridge != null).filter { it.tab == selectedSettingsTab.first }.forEach { section ->",
+        "            item(key = \"feature_\" + section.title) { FeatureRows(viewModel, section) }",
+        "        }"
+      ]
+    },
+    {
+      "at": 2344,
+      "remove": 1,
+      "insert": [
+        "                        subtitle = \"Упругие переходы интерфейса\","
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/theme/AccentPalettes.kt": [
+    {
+      "at": 18,
+      "remove": 0,
+      "insert": [
+        "    AccentPreset(\"MESHLY\", \"Meshly\", Color(0xFFCEFF24)),"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/theme/Theme.kt": [
+    {
+      "at": 145,
+      "remove": 0,
+      "insert": [
+        "            accentId == \"MESHLY\" && darkTheme -> MonochromeDarkColorScheme.copy(",
+        "                primary = Color(0xFFD0FF30), onPrimary = Color(0xFF151709),",
+        "                primaryContainer = Color(0xFF374411), onPrimaryContainer = Color(0xFFE2FF82),",
+        "                secondaryContainer = Color(0xFF323628), onSecondaryContainer = Color(0xFFF1F6DF),",
+        "                background = Color(0xFF101112), surface = Color(0xFF101112),",
+        "                surfaceContainer = Color(0xFF1C1D1E), surfaceContainerHigh = Color(0xFF252628)",
+        "            )"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/viewmodel/MeshMainViewModel.kt": [
+    {
+      "at": 48,
+      "remove": 0,
+      "insert": [
+        "import ru.mesh.expressive.data.repository.matchLesson"
+      ]
+    },
+    {
+      "at": 2817,
+      "remove": 1,
+      "insert": [
+        "                            resolvedTests = hwTests"
+      ]
+    },
+    {
+      "at": 2847,
+      "remove": 1,
+      "insert": [
+        "                                materialsCount = safeFiles.size + safeTests.size"
+      ]
+    },
+    {
+      "at": 2922,
+      "remove": 0,
+      "insert": [
+        "    suspend fun openFeedEvent(event: FeedEventItem): Boolean {",
+        "        if (event.category == \"Задание\") {",
+        "            val task = homeworkList.value.singleOrNull { \"local_hw_\" + it.id == event.id }",
+        "                ?: homeworkList.value.singleOrNull {",
+        "                    it.subject.equals(event.subjectName, true) && event.preparedForDate != null &&",
+        "                        it.rawTargetDate.take(10) == event.preparedForDate",
+        "                }",
+        "            if (task != null) {",
+        "                openHomeworkDetails(task)",
+        "                return true",
+        "            }",
+        "        }",
+        "        val mark = if (event.eventType.contains(\"mark\")) {",
+        "            subjectSummaries.value.flatMap { it.marks }.singleOrNull {",
+        "                if (event.markId != null) it.id == event.markId",
+        "                else it.subject.equals(event.subjectName, true) && it.rawValue == event.markValue &&",
+        "                    event.datetime.length >= 16 && it.createdAt?.take(16) == event.datetime.take(16)",
+        "            }",
+        "        } else null",
+        "        val target = event.copy(",
+        "            markId = event.markId ?: mark?.id?.takeIf { it.isNotBlank() },",
+        "            lessonDate = event.lessonDate ?: mark?.date?.take(10)",
+        "        )",
+        "        var lesson = target.matchLesson(weekSchedule.value)",
+        "        if (lesson == null && target.lessonId != null) {",
+        "            lesson = repository.fetchLessonDetails(target.lessonId)",
+        "            if (lesson != null) {",
+        "                _selectedLessonForDetails.value = lesson.copy(",
+        "                    date = lesson.date.ifBlank { target.lessonDate.orEmpty() }",
+        "                )",
+        "                return true",
+        "            }",
+        "        }",
+        "        if (lesson == null) {",
+        "            val date = target.lessonDate ?: target.preparedForDate ?: target.datetime.take(10)",
+        "            if (runCatching { kotlinx.datetime.LocalDate.parse(date) }.isSuccess) {",
+        "                repository.loadScheduleForDateRange(date, date)",
+        "                lesson = target.matchLesson(weekSchedule.value)",
+        "            }",
+        "        }",
+        "        if (lesson != null) {",
+        "            openLessonDetails(lesson)",
+        "            return true",
+        "        }",
+        "        if (mark != null) {",
+        "            openMarkDetails(mark)",
+        "            return true",
+        "        }",
+        "        return false",
+        "    }",
+        ""
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/util/DateUtils.kt": [
+    {
+      "at": 267,
+      "remove": 1,
+      "insert": [
+        "        val startYear = getAcademicStartYear(runCatching { LocalDate.parse(today) }.getOrElse { todayLocalDate() })"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/util/RegionDiagnosticsLog.kt": [
+    {
+      "at": 39,
+      "remove": 1,
+      "insert": [
+        "        sb.appendLine(\"=== Meshly Diagnostics ===\")"
+      ]
+    }
+  ],
+  "composeApp/src/desktopMain/kotlin/ru/mesh/expressive/Main.kt": [
+    {
+      "at": 20,
+      "remove": 1,
+      "insert": [
+        "            title = \"Meshly\","
+      ]
+    }
+  ],
+  "composeApp/src/desktopMain/kotlin/ru/mesh/expressive/data/remote/PlatformNetworkAuth.desktop.kt": [
+    {
+      "at": 58,
+      "remove": 1,
+      "insert": [
+        "actual fun getCurrentAppVersion(): String = \"1.1.1\""
+      ]
+    },
+    {
+      "at": 151,
+      "remove": 1,
+      "insert": [
+        "                <html lang=\"ru\"><head><meta charset=\"utf-8\"><title>Meshly</title>"
+      ]
+    },
+    {
+      "at": 154,
+      "remove": 1,
+      "insert": [
+        "                <body><div class=\"card\"><h2>Авторизация получена</h2><p>Вернитесь в приложение «Meshly». Эту вкладку можно закрыть.</p></div></body></html>"
+      ]
+    },
+    {
+      "at": 159,
+      "remove": 1,
+      "insert": [
+        "                <html lang=\"ru\"><head><meta charset=\"utf-8\"><title>Meshly — Вход</title>"
+      ]
+    },
+    {
+      "at": 296,
+      "remove": 1,
+      "insert": [
+        "            ProcessBuilder(\"reg\", \"add\", baseKey, \"/ve\", \"/d\", \"URL:Meshly Protocol\", \"/f\")"
+      ]
+    }
+  ],
+  "composeApp/src/desktopMain/kotlin/ru/mesh/expressive/feature/cdz/CdzPlatformExport.desktop.kt": [
+    {
+      "at": 13,
+      "remove": 1,
+      "insert": [
+        "    val dir = File(File(home, \"Pictures\"), \"Meshly\").apply { mkdirs() }"
+      ]
+    }
+  ],
+  "composeApp/src/desktopMain/kotlin/ru/mesh/expressive/ui/components/PlatformAppUpdater.desktop.kt": [
+    {
+      "at": 73,
+      "remove": 2,
+      "insert": [
+        "            System.getProperty(\"user.dir\")?.let { File(it, \"Meshly.exe\") },",
+        "            System.getenv(\"LOCALAPPDATA\")?.let { File(it, \"Meshly\\\\Meshly.exe\") }"
+      ]
+    }
+  ],
+  "composeApp/src/desktopMain/kotlin/ru/mesh/expressive/ui/components/PlatformFileDownloader.desktop.kt": [
+    {
+      "at": 12,
+      "remove": 1,
+      "insert": [
+        "        File(System.getProperty(\"user.home\"), \"Downloads/Meshly\")"
+      ]
+    }
+  ],
+  "composeApp/src/desktopMain/kotlin/ru/mesh/expressive/ui/platform/PlatformFileOps.desktop.kt": [
+    {
+      "at": 18,
+      "remove": 1,
+      "insert": [
+        "    val dir = File(System.getProperty(\"user.home\"), \"Downloads/Meshly\")"
+      ]
+    }
+  ],
+  "composeApp/src/iosMain/kotlin/ru/mesh/expressive/feature/cdz/CdzPlatformExport.ios.kt": [
+    {
+      "at": 24,
+      "remove": 1,
+      "insert": [
+        "    val targetDir = \"$docsDir/Meshly\""
+      ]
+    }
+  ],
+  "gradle/libs.versions.toml": [
+    {
+      "at": 3,
+      "remove": 1,
+      "insert": [
+        "android-compileSdk = \"35\""
+      ]
+    }
+  ],
+  "iosApp/iosApp/ContentView.swift": [
+    {
+      "at": 7,
+      "remove": 0,
+      "insert": [
+        "        ExtrasKt.installDiaryCompanion(bridge: Companion.shared)",
+        "        PlanLoginKt.installChatPlan(bridge: Plan.shared)",
+        "        Plan.shared.restore()"
+      ]
+    },
+    {
+      "at": 15,
+      "remove": 0,
+      "insert": [
+        "    @StateObject private var companion = Companion.shared",
+        "    @Environment(\\.scenePhase) private var phase",
+        ""
+      ]
+    },
+    {
+      "at": 16,
+      "remove": 2,
+      "insert": [
+        "        ZStack {",
+        "            ComposeView().ignoresSafeArea(.all).accessibilityHidden(companion.locked)",
+        "            if companion.locked || phase != .active {",
+        "                Color(uiColor: .systemBackground).ignoresSafeArea()",
+        "                if companion.locked {",
+        "                    Button(\"Разблокировать дневник\") { companion.unlock() }.buttonStyle(.borderedProminent)",
+        "                }",
+        "            }",
+        "        }",
+        "        .onAppear { if phase == .active { companion.active() } }",
+        "        .onChange(of: phase) { value in",
+        "            if value == .background { companion.background() }",
+        "            if value == .active { companion.active() }",
+        "        }",
+        "        .alert(\"Meshly\", isPresented: Binding(get: { companion.message != nil }, set: { if !$0 { companion.message = nil } })) {",
+        "            Button(\"ОК\") { companion.message = nil }",
+        "        } message: { Text(companion.message ?? \"\") }"
+      ]
+    }
+  ],
+  "iosApp/iosApp/Info.plist": [
+    {
+      "at": 8,
+      "remove": 1,
+      "insert": [
+        "    <string>Meshly</string>"
+      ]
+    },
+    {
+      "at": 20,
+      "remove": 1,
+      "insert": [
+        "    <string>1.1.1</string>"
+      ]
+    },
+    {
+      "at": 22,
+      "remove": 1,
+      "insert": [
+        "    <string>47</string>"
+      ]
+    },
+    {
+      "at": 27,
+      "remove": 0,
+      "insert": [
+        "    <key>NSSupportsLiveActivities</key>",
+        "    <true/>",
+        "    <key>NSFaceIDUsageDescription</key>",
+        "    <string>Открытие дневника на этом устройстве.</string>",
+        "    <key>NSAlarmKitUsageDescription</key>",
+        "    <string>Чтобы поставить будильник перед первым уроком.</string>"
+      ]
+    }
+  ],
+  "iosApp/project.yml": [
+    {
+      "at": 13,
+      "remove": 0,
+      "insert": [
+        "      - path: Shared"
+      ]
+    },
+    {
+      "at": 22,
+      "remove": 0,
+      "insert": [
+        "        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: Night",
+        "        CODE_SIGN_ENTITLEMENTS: Diary.entitlements"
+      ]
+    },
+    {
+      "at": 32,
+      "remove": 0,
+      "insert": [
+        "      - target: DiaryWidgets",
+        "        embed: true"
+      ]
+    },
+    {
+      "at": 34,
+      "remove": 0,
+      "insert": [
+        "",
+        "  DiaryWidgets:",
+        "    type: app-extension",
+        "    platform: iOS",
+        "    deploymentTarget: \"16.2\"",
+        "    sources:",
+        "      - path: Shared",
+        "      - path: Widgets",
+        "    settings:",
+        "      base:",
+        "        PRODUCT_BUNDLE_IDENTIFIER: ru.mesh.expressive.widgets",
+        "        SWIFT_VERSION: \"5.0\"",
+        "        SKIP_INSTALL: YES",
+        "        TARGETED_DEVICE_FAMILY: \"1,2\"",
+        "        CODE_SIGN_ENTITLEMENTS: Diary.entitlements",
+        "        INFOPLIST_FILE: Widgets/Info.plist",
+        "        CODE_SIGNING_ALLOWED: NO"
+      ]
+    }
+  ]
+}

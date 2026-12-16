@@ -1,0 +1,21 @@
+name: Meshly Android
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node prepare.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: source
+        run: ./gradlew :composeApp:assembleRelease --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
