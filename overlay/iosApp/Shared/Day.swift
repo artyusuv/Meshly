@@ -36,7 +36,7 @@ struct LessonActivity: ActivityAttributes {
         let room: String
         let from: Date
         let until: Date
-        let island: Bool
-        let lockScreen: Bool
+        var next: String? = nil
+        var isBreak: Bool = false
     }
 }

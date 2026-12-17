@@ -64,37 +64,60 @@ struct BellActivity: Widget {
                         .foregroundStyle(.black).frame(width: 40, height: 40)
                         .background(Color(red: 0.81, green: 1, blue: 0.18), in: Circle())
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(c.state.lockScreen ? c.state.title : "Meshly").font(.headline).lineLimit(2)
-                        if c.isStale { Text("Урок завершён").font(.caption) }
-                        else if c.state.lockScreen {
+                        Text(c.isStale ? "Расписание" : c.state.title).font(.headline).lineLimit(2)
+                        if c.isStale { Text("Открой Meshly для обновления").font(.caption) }
+                        else {
                             Text(c.state.room).font(.subheadline).foregroundStyle(.white.opacity(0.75))
                         }
                     }
                     Spacer(minLength: 0)
-                    if c.state.lockScreen && !c.isStale {
+                    if !c.isStale {
                         Text(timerInterval: c.state.from...c.state.until, countsDown: true)
                             .font(.title2.bold()).monospacedDigit().frame(width: 90)
                             .foregroundStyle(Color(red: 0.81, green: 1, blue: 0.18))
                     }
                 }
-                if c.state.lockScreen && !c.isStale {
+                if !c.isStale {
                     ProgressView(timerInterval: c.state.from...c.state.until, countsDown: false)
                         .labelsHidden().tint(Color(red: 0.81, green: 1, blue: 0.18))
+                }
+                if let next = c.state.next {
+                    Text((c.isStale ? "По расписанию · " : "Далее · ") + next)
+                        .lineLimit(1).font(.caption).foregroundStyle(.white.opacity(0.82))
                 }
             }.foregroundStyle(.white).padding(16).activityBackgroundTint(Color(white: 0.075))
         } dynamicIsland: { c in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Text(c.state.island ? c.state.room : "Meshly") }
-                DynamicIslandExpandedRegion(.trailing) {
-                    if c.state.island && !c.isStale { Text(timerInterval: c.state.from...c.state.until, countsDown: true).frame(width: 76) }
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(c.isStale ? "Meshly" : c.state.room, systemImage: c.state.isBreak ? "cup.and.saucer.fill" : "book.closed.fill")
+                        .foregroundStyle(Color(red: 0.81, green: 1, blue: 0.18)).font(.subheadline.bold()).lineLimit(1)
                 }
-                DynamicIslandExpandedRegion(.bottom) { if c.state.island && !c.isStale { Text(c.state.title).font(.headline) } }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if !c.isStale {
+                        Text(timerInterval: c.state.from...c.state.until, countsDown: true)
+                            .font(.headline).monospacedDigit().frame(width: 76)
+                    }
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(c.isStale ? "Открой Meshly для обновления" : c.state.title).font(.headline).lineLimit(1)
+                        if !c.isStale {
+                            ProgressView(timerInterval: c.state.from...c.state.until, countsDown: false)
+                                .labelsHidden().tint(Color(red: 0.81, green: 1, blue: 0.18))
+                        }
+                        if let next = c.state.next { Text(next).lineLimit(1).font(.caption).foregroundStyle(.secondary) }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
             } compactLeading: {
-                if c.state.island && !c.isStale { Text(c.state.room.replacingOccurrences(of: "Каб. ", with: "")).lineLimit(1) }
-                else { Image(systemName: "book") }
+                if c.isStale || c.state.isBreak || c.state.room.isEmpty {
+                    Image(systemName: c.state.isBreak ? "cup.and.saucer.fill" : "book.closed.fill").foregroundStyle(Color(red: 0.81, green: 1, blue: 0.18))
+                } else {
+                    Text(c.state.room.replacingOccurrences(of: "Каб. ", with: "")).font(.caption.bold()).lineLimit(1).foregroundStyle(Color(red: 0.81, green: 1, blue: 0.18))
+                }
             } compactTrailing: {
-                if c.state.island && !c.isStale { Text(timerInterval: c.state.from...c.state.until, countsDown: true).monospacedDigit().frame(width: 56) }
-            } minimal: { Image(systemName: "book") }
+                if !c.isStale { Text(timerInterval: c.state.from...c.state.until, countsDown: true).monospacedDigit().frame(width: 54) }
+                else { Text("М") }
+            } minimal: { Image(systemName: c.state.isBreak ? "cup.and.saucer.fill" : "book.closed.fill").foregroundStyle(Color(red: 0.81, green: 1, blue: 0.18)) }
         }
     }
 }

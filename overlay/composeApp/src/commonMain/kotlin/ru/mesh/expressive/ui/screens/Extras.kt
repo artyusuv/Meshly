@@ -19,10 +19,10 @@ import ru.mesh.expressive.ui.components.rememberPlatformWallpaperHelper
 import ru.mesh.expressive.ui.viewmodel.MeshMainViewModel
 
 internal enum class Extra(val title: String, val group: String, val initial: Boolean = false) {
-    ISLAND("Dynamic Island · кабинет и таймер", "iPhone"),
-    LIVE("Урок на экране блокировки", "iPhone"),
+    LIVE("Урок на экране блокировки и в Dynamic Island", "iPhone"),
     WIDGETS("Виджеты · уроки, задания, оценки, баланс", "iPhone"),
     SIRI("Siri · следующий урок и задания", "iPhone"),
+    RESTORE("Сохранять вход mos.ru при переустановке", "iPhone", true),
     LOCK("Блокировка Face ID или кодом", "iPhone"),
     BAG("Собрать рюкзак", "Учёба"),
     CHANGES("Изменения с прошлого просмотра", "Учёба"),
@@ -63,7 +63,7 @@ internal object Extras {
         store.putString(key(name), value)
         revision++
     }
-    fun enabled(f: Extra) = changes[f] ?: store.getBoolean("plus.flag." + f.name, f.initial)
+    fun enabled(f: Extra) = changes[f] ?: store.getBoolean("plus.flag." + f.name, if (f == Extra.LIVE) store.getBoolean("plus.flag.ISLAND", false) else f.initial)
     fun set(f: Extra, on: Boolean) {
         changes[f] = on
         store.putBoolean("plus.flag." + f.name, on)
@@ -73,6 +73,7 @@ internal object Extras {
 }
 
 interface DiaryCompanion {
+    fun forgetLogin()
     fun update(payload: String)
     fun scheduleWake(iso: String)
 }
@@ -84,7 +85,7 @@ internal data class FeatureSection(val tab: String, val title: String, val featu
 
 internal fun featureSections(apple: Boolean): List<FeatureSection> = run {
     listOf(
-        FeatureSection("GENERAL", "Конфиденциальность", listOf(Extra.PRIVATE, Extra.LOCK)),
+        FeatureSection("GENERAL", "Конфиденциальность", listOf(Extra.PRIVATE, Extra.LOCK, Extra.RESTORE)),
         FeatureSection("GENERAL", "Системные функции", listOf(Extra.WIDGETS, Extra.SIRI)),
         FeatureSection("APPEARANCE", "Оформление уроков", listOf(Extra.EXPAND, Extra.PROGRESS, Extra.ICON, Extra.NAMES)),
         FeatureSection("APPEARANCE", "Персонализация", listOf(Extra.PET, Extra.EGG)),
@@ -92,7 +93,7 @@ internal fun featureSections(apple: Boolean): List<FeatureSection> = run {
         FeatureSection("STUDY", "Успеваемость", listOf(Extra.FORECAST, Extra.WRAP, Extra.HEAT, Extra.BEST, Extra.COMPARE)),
         FeatureSection("STUDY", "Посещаемость и питание", listOf(Extra.HOURS, Extra.MEALS)),
         FeatureSection("AI", "Помощь в учёбе", listOf(Extra.CDZ, Extra.REVIEW)),
-        FeatureSection("NOTIFICATIONS", "Расписание и подъём", listOf(Extra.LIVE, Extra.ISLAND, Extra.ALARM))
+        FeatureSection("NOTIFICATIONS", "Расписание и подъём", listOf(Extra.LIVE, Extra.ALARM))
     ).map { section ->
         section.copy(features = section.features.filter { apple || (it.group != "iPhone" && it != Extra.ALARM) })
     }.filter { it.features.isNotEmpty() }
@@ -112,9 +113,9 @@ internal fun FeatureRows(vm: MeshMainViewModel, section: FeatureSection) {
                     Switch(checked = on, onCheckedChange = null)
                 }
                 val detail = when (feature) {
-                    Extra.LIVE -> "Урок виден на заблокированном экране. С iOS 26 запуск планируется по расписанию с уведомлением."
-                    Extra.ISLAND -> "Использует ту же Live Activity, что и экран блокировки."
+                    Extra.LIVE -> "Одна карточка на учебный день. На iOS 26 можно запланировать начало. Для смены урока в фоне может потребоваться открыть дневник."
                     Extra.WIDGETS -> "Нужна подпись расширения с общей группой приложения."
+                    Extra.RESTORE -> "Сессия на этом iPhone хранится в Связке ключей. Выход из профиля удалит копию."
                     Extra.SIRI -> "При блокировке дневника ответы Siri отключены."
                     Extra.ALARM -> "Время подъёма настраивается в «Мой день»."
                     else -> null
@@ -198,7 +199,7 @@ internal fun CompanionSync(vm: MeshMainViewModel) {
     val visible = active && !Extras.concealed
     val widgets = visible && "WIDGETS" in flags
     val siri = visible && "SIRI" in flags
-    val live = visible && ("LIVE" in flags || "ISLAND" in flags)
+    val live = visible && ("LIVE" in flags)
     val data = buildMap<String, List<String>> {
         put("flags", flags)
         if (widgets || siri || live) put("lessons", (current + next).filterNot { it.isCanceled }.map {

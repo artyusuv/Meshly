@@ -1,4 +1,5 @@
 import SwiftUI
+import Security
 import WidgetKit
 import ActivityKit
 import AppIntents
@@ -17,9 +18,71 @@ final class Companion: NSObject, ObservableObject, DiaryCompanion {
     private var unlocking = false
     private var lastLive: Task<Void, Never>?
     private var nextRefresh: Timer?
+    private var didWarnWidgets = false
+    private var didWarnLive = false
     private var lockEnabled: Bool { UserDefaults.standard.bool(forKey: "plus.lock") }
 
-    func background() { if lockEnabled { locked = true } }
+    func background() {
+        saveLogin()
+        if lockEnabled { locked = true }
+    }
+
+    private var loginQuery: [String:Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: (Bundle.main.bundleIdentifier ?? "Meshly") + ".mos.session",
+         kSecAttrAccount as String: "mos.ru"]
+    }
+    private let loginKeys = ["auth_token", "auth_cookies", "cookie_session_login", "mos_access_token",
+        "mos_refresh_token", "mesh_refresh_token", "mos_id_session", "selected_region_id",
+        "profile_id", "person_id", "student_id", "class_uid", "class_unit_id", "is_parent_account",
+        "oauth_client_id", "oauth_client_secret", "oauth_client_device_type", "oauth_client_registered_at",
+        "oauth_client_is_college", "plus.lock"]
+
+    func forgetLogin() { SecItemDelete(loginQuery as CFDictionary) }
+
+    private func saveLogin() {
+        let d = UserDefaults.standard
+        guard d.object(forKey: "plus.flag.RESTORE") == nil || d.bool(forKey: "plus.flag.RESTORE"),
+              (d.object(forKey: "selected_region_id") == nil || d.integer(forKey: "selected_region_id") == 77),
+              let token = d.string(forKey: "auth_token"), !token.isEmpty else { forgetLogin(); return }
+        var values = [String:Any]()
+        for key in loginKeys { values[key] = d.object(forKey: key) }
+        guard let bytes = try? PropertyListSerialization.data(fromPropertyList: values, format: .binary, options: 0) else { return }
+        var query = loginQuery
+        query[kSecValueData as String] = bytes
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        let result = SecItemAdd(query as CFDictionary, nil)
+        if result == errSecDuplicateItem {
+            SecItemUpdate(loginQuery as CFDictionary, [kSecValueData:bytes] as CFDictionary)
+        }
+    }
+
+    func restoreLogin(completion: @escaping () -> Void) {
+        let d = UserDefaults.standard
+        guard d.object(forKey: "auth_token") == nil, d.object(forKey: "selected_region_id") == nil,
+              d.object(forKey: "epgu_session_id") == nil, !d.bool(forKey: "meshly.restore.checked") else {
+            completion(); return
+        }
+        var query = loginQuery
+        query[kSecReturnData as String] = true
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let bytes = item as? Data,
+              let values = (try? PropertyListSerialization.propertyList(from: bytes, options: [], format: nil)) as? [String:Any],
+              let token = values["auth_token"] as? String, !token.isEmpty else {
+            completion(); return
+        }
+        let context = LAContext()
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Восстановить вход в дневник mos.ru") { allowed, _ in
+            DispatchQueue.main.async {
+                d.set(true, forKey: "meshly.restore.checked")
+                if allowed {
+                    for key in self.loginKeys { d.set(values[key], forKey: key) }
+                } else { self.forgetLogin() }
+                completion()
+            }
+        }
+    }
     func active() {
         if locked { unlock() }
         else { refresh() }
@@ -43,6 +106,7 @@ final class Companion: NSObject, ObservableObject, DiaryCompanion {
             self.data = value
             let defaults = UserDefaults.standard
             defaults.set(value.enabled("LOCK"), forKey: "plus.lock")
+            self.saveLogin()
             if value.enabled("SIRI") && !value.enabled("LOCK") {
                 defaults.set(value.filter { ["lessons","tasks"].contains($0.key) }, forKey: snapshotKey)
             } else { defaults.removeObject(forKey: snapshotKey) }
@@ -51,7 +115,8 @@ final class Companion: NSObject, ObservableObject, DiaryCompanion {
                 if value.enabled("WIDGETS") { group.set(value, forKey: snapshotKey) }
                 else { group.removeObject(forKey: snapshotKey) }
                 WidgetCenter.shared.reloadAllTimelines()
-            } else if value.enabled("WIDGETS") && !old.enabled("WIDGETS") {
+            } else if value.enabled("WIDGETS") && !old.enabled("WIDGETS") && !self.didWarnWidgets {
+                self.didWarnWidgets = true
                 self.message = "В подписи нет App Group для виджетов. Нужна общая группа приложения и расширения."
             }
             if !value.enabled("ALARM") { self.cancelWake() }
@@ -70,40 +135,67 @@ final class Companion: NSObject, ObservableObject, DiaryCompanion {
         }
         nextRefresh?.invalidate()
         guard #available(iOS 16.2, *) else { return }
-        let now = Date()
-        let live = data.enabled("LIVE"), island = data.enabled("ISLAND")
-        let lessons = (live || island) ? data.bells(at: now) : []
+        let snapshot = data
         let prior = lastLive
         lastLive = Task { @MainActor in
             await prior?.value
-            guard self.data.enabled("LIVE") == live, self.data.enabled("ISLAND") == island else { return }
-            let enabled = ActivityAuthorizationInfo().areActivitiesEnabled
-            let states = lessons.map { b in
-                LessonActivity.ContentState(title: b.title, room: b.room, from: b.start,
-                    until: b.end, island: island, lockScreen: live)
+            guard self.data == snapshot else { return }
+            let now = Date()
+            let all = Activity<LessonActivity>.activities
+            let bells = snapshot.bells(at: now)
+            guard snapshot.enabled("LIVE"), let bell = bells.first,
+                  ActivityAuthorizationInfo().areActivitiesEnabled else {
+                for item in all { await item.end(nil, dismissalPolicy: .immediate) }
+                self.didWarnLive = false
+                return
             }
-            var reserved = Set<Date>()
-            for activity in Activity<LessonActivity>.activities {
-                let state = activity.content.state
-                if !enabled || !states.contains(state) || state.until <= Date() || !reserved.insert(state.from).inserted {
-                    await activity.end(nil, dismissalPolicy: .immediate)
+            let calendar = Calendar.current
+            let previous = (snapshot["lessons"] ?? []).compactMap(Bell.init)
+                .filter { $0.end <= now && calendar.isDate($0.end, inSameDayAs: bell.start) }
+                .max { $0.end < $1.end }
+            let gap = bell.start > now && previous != nil
+            let waiting = bell.start > now && !gap
+            let following = bells.first { $0.start >= bell.end && calendar.isDate($0.start, inSameDayAs: bell.start) }
+            let next = gap ? bell : following
+            let hint = next.map { b -> String in
+                let time = b.start.formatted(date: .omitted, time: .shortened)
+                return [time, b.title, b.room].filter { !$0.isEmpty }.joined(separator: " · ")
+            }
+            let state = LessonActivity.ContentState(
+                title: gap ? "Перемена" : bell.title,
+                room: gap ? "До урока" : bell.room,
+                from: gap ? (previous?.end ?? now) : bell.start,
+                until: gap ? bell.start : bell.end, next: hint, isBreak: gap)
+            let content = ActivityContent(state: state, staleDate: state.until)
+            self.scheduleRefresh(at: waiting ? bell.start : state.until)
+            var retained: Activity<LessonActivity>?
+            for item in all {
+                let old = item.content.state
+                if retained == nil && calendar.isDate(old.from, inSameDayAs: state.from)
+                    && (!waiting || old.from == state.from)
+                    && (old.from <= now || old.from == state.from) {
+                    retained = item
+                } else {
+                    await item.end(nil, dismissalPolicy: .immediate)
                 }
             }
-            guard enabled, let first = states.first else { return }
-            self.scheduleRefresh(at: first.from > now ? first.from : first.until)
-            for state in states where state.until > Date() && reserved.insert(state.from).inserted {
-                let content = ActivityContent(state: state, staleDate: state.until)
-                do {
-                    if state.from <= Date() {
-                        _ = try Activity.request(attributes: LessonActivity(), content: content, pushType: nil)
-                    } else if #available(iOS 26.0, *) {
-                        let alert = AlertConfiguration(title: "Meshly", body: "Начинается урок", sound: .default)
-                        _ = try Activity.request(attributes: LessonActivity(), content: content,
-                            pushType: nil, style: .standard, alertConfiguration: alert, start: state.from)
-                    }
-                } catch {
-                    self.message = "iOS не запустила часть карточек уроков. Проверь лимит Live Activities и разрешения."
-                    break
+            guard self.data == snapshot else { return }
+            if let current = retained {
+                if current.content.state != state { await current.update(content) }
+                return
+            }
+            do {
+                if !waiting {
+                    _ = try Activity.request(attributes: LessonActivity(), content: content, pushType: nil)
+                } else if #available(iOS 26.0, *) {
+                    let alert = AlertConfiguration(title: "Meshly", body: "Начинается учебный день", sound: .default)
+                    _ = try Activity.request(attributes: LessonActivity(), content: content,
+                        pushType: nil, style: .standard, alertConfiguration: alert, start: state.from)
+                }
+            } catch {
+                if !self.didWarnLive {
+                    self.didWarnLive = true
+                    self.message = "Не удалось запустить карточку дня. Проверь разрешение Live Activities и подпись расширения."
                 }
             }
         }

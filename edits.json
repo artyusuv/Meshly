@@ -27,8 +27,8 @@
       "at": 96,
       "remove": 2,
       "insert": [
-        "        versionCode = 47",
-        "        versionName = \"1.1.1\""
+        "        versionCode = 48",
+        "        versionName = \"1.1\""
       ]
     },
     {
@@ -154,7 +154,7 @@
       "at": 48,
       "remove": 1,
       "insert": [
-        "actual fun getCurrentAppVersion(): String = \"1.1.1\""
+        "actual fun getCurrentAppVersion(): String = \"1.1\""
       ]
     },
     {
@@ -271,10 +271,24 @@
       ]
     },
     {
+      "at": 947,
+      "remove": 0,
+      "insert": [
+        "        ru.mesh.expressive.ui.screens.companionBridge?.forgetLogin()"
+      ]
+    },
+    {
       "at": 948,
       "remove": 1,
       "insert": [
         "            \"ai_endpoints_json\", \"auth_token\", \"auth_cookies\", \"cookie_session_login\", \"profile_id\", \"person_id\", \"student_id\", \"class_uid\","
+      ]
+    },
+    {
+      "at": 979,
+      "remove": 0,
+      "insert": [
+        "        ru.mesh.expressive.ui.screens.companionBridge?.forgetLogin()"
       ]
     }
   ],
@@ -468,6 +482,110 @@
       "insert": [
         "                val isPlan = dStr >= todayStr && (l.reasonId == 6 || l.reasonId == 9 || l.notified == true || attDay?.notified == true)"
       ]
+    },
+    {
+      "at": 8828,
+      "remove": 0,
+      "insert": [
+        "    private suspend fun <T> workbookRead(request: suspend () -> ru.mesh.expressive.data.remote.ApiResponse<T>): ru.mesh.expressive.data.remote.ApiResponse<T> {",
+        "        val region = sessionManager.selectedRegionId",
+        "        val identity = sessionManager.profileId",
+        "        val token = sessionManager.authToken",
+        "        var result = request()",
+        "        for (pause in listOf(600L, 1600L)) {",
+        "            if (result.code() !in setOf(502, 503, 504)) break",
+        "            kotlinx.coroutines.delay(pause)",
+        "            if (region != sessionManager.selectedRegionId || identity != sessionManager.profileId || token != sessionManager.authToken) break",
+        "            result = request()",
+        "        }",
+        "        return result",
+        "    }",
+        "",
+        "    private fun workbookFailure(code: Int?) = when (code) {",
+        "        502, 503, 504 -> \"Сервис тетради временно недоступен (HTTP $code). Попробуй позже.\"",
+        "        401, 403 -> \"Нет доступа к тетради (HTTP $code). Проверь профиль и вход.\"",
+        "        null -> \"Не удалось связаться с тетрадью. Проверь интернет.\"",
+        "        else -> \"Не удалось загрузить тетрадь (HTTP $code)\"",
+        "    }",
+        ""
+      ]
+    },
+    {
+      "at": 8857,
+      "remove": 1,
+      "insert": [
+        "                    runCatching { workbookRead {  api.getPeriods(ctx.bearer, ctx.subsystem, ctx.roleId) } }.getOrNull()"
+      ]
+    },
+    {
+      "at": 8860,
+      "remove": 1,
+      "insert": [
+        "                    runCatching { workbookRead { "
+      ]
+    },
+    {
+      "at": 8866,
+      "remove": 1,
+      "insert": [
+        "                    } }.getOrNull()"
+      ]
+    },
+    {
+      "at": 8869,
+      "remove": 1,
+      "insert": [
+        "                    runCatching { workbookRead {  api.getLatestWorks(ctx.bearer, ctx.subsystem, ctx.roleId, ctx.personId) } }.getOrNull()"
+      ]
+    },
+    {
+      "at": 8902,
+      "remove": 1,
+      "insert": [
+        "                    error = if (allFailed) workbookFailure(firstCode) else null"
+      ]
+    },
+    {
+      "at": 8930,
+      "remove": 1,
+      "insert": [
+        "            val resp = workbookRead { ru.mesh.expressive.data.remote.MeshExtendedNetworkClient.workbookApi.getSubjectWorks("
+      ]
+    },
+    {
+      "at": 8938,
+      "remove": 1,
+      "insert": [
+        "            ) }"
+      ]
+    },
+    {
+      "at": 8950,
+      "remove": 1,
+      "insert": [
+        "                    error = workbookFailure(resp.code())"
+      ]
+    },
+    {
+      "at": 8982,
+      "remove": 1,
+      "insert": [
+        "            val resp = workbookRead { ru.mesh.expressive.data.remote.MeshExtendedNetworkClient.workbookApi.getWorkDetail("
+      ]
+    },
+    {
+      "at": 8989,
+      "remove": 1,
+      "insert": [
+        "            ) }"
+      ]
+    },
+    {
+      "at": 9011,
+      "remove": 1,
+      "insert": [
+        "                        error = workbookFailure(resp.code())"
+      ]
     }
   ],
   "composeApp/src/commonMain/kotlin/ru/mesh/expressive/feature/cdz/CdzAiAssistantSheet.kt": [
@@ -479,6 +597,126 @@
       ]
     }
   ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/feature/cdz/CdzAiScriptRunner.kt": [
+    {
+      "at": 351,
+      "remove": 0,
+      "insert": [
+        "    val counts = entries.groupingBy { it.first }.eachCount()",
+        "    for (number in 1..tasks.size) {",
+        "        if (number !in counts) warnings += \"Задание $number: нет ответа\"",
+        "        else if (counts.getValue(number) > 1) warnings += \"Задание $number: повторяющийся номер\"",
+        "    }"
+      ]
+    },
+    {
+      "at": 352,
+      "remove": 0,
+      "insert": [
+        "        if (counts[taskNum] != 1) return@forEach"
+      ]
+    },
+    {
+      "at": 357,
+      "remove": 1,
+      "insert": [
+        "        if (rawValue == null || !validAnswerValue(rawValue) || (rawValue is JsonObject && task.type in setOf(\"answer/free\", \"answer/string\", \"answer/string/multiple\", \"answer/single\", \"answer/multiple\"))) {"
+      ]
+    },
+    {
+      "at": 361,
+      "remove": 1,
+      "insert": [
+        "        val (built, errorMsg) = runCatching { convertTaskAnswer(taskNum, task, rawValue) }.getOrElse { null to \"Задание $taskNum: некорректный формат\" }"
+      ]
+    },
+    {
+      "at": 380,
+      "remove": 1,
+      "insert": [
+        "        totalInScript = tasks.size,",
+        "        error = if (result.isEmpty()) \"Нет ответов, подходящих под шаблон. Ничего не сохранено.\" else null,"
+      ]
+    },
+    {
+      "at": 386,
+      "remove": 39,
+      "insert": [
+        "    val obj = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(jsonText) }.getOrNull() as? JsonObject ?: return null",
+        "    val entries = obj[\"answers\"] as? JsonArray ?: return null",
+        "    return entries.map { value ->",
+        "        val item = value as? JsonObject",
+        "        val number = (item?.get(\"task\") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0",
+        "        number to item?.get(\"answer\")"
+      ]
+    },
+    {
+      "at": 426,
+      "remove": 0,
+      "insert": [
+        "}"
+      ]
+    },
+    {
+      "at": 427,
+      "remove": 1,
+      "insert": [
+        "private fun validAnswerValue(value: JsonElement?): Boolean = when (value) {",
+        "    null, JsonNull -> false",
+        "    is JsonPrimitive -> value.content.trim().lowercase() !in setOf(\"\", \"null\", \"undefined\", \"...\", \"…\", \"не знаю\", \"нет ответа\", \"<вычисленный_ответ>\")",
+        "    is JsonArray -> value.isNotEmpty() && value.all(::validAnswerValue)",
+        "    is JsonObject -> value.isNotEmpty() && value.values.all(::validAnswerValue)"
+      ]
+    },
+    {
+      "at": 493,
+      "remove": 1,
+      "insert": [
+        "                is JsonArray -> raw.singleOrNull()"
+      ]
+    },
+    {
+      "at": 506,
+      "remove": 1,
+      "insert": [
+        "            if (ids.isEmpty() || ids.size != arr.size) {"
+      ]
+    },
+    {
+      "at": 582,
+      "remove": 1,
+      "insert": [
+        "            if (resolved.isEmpty() || resolved.size != options.size || items.size != resolved.size) {"
+      ]
+    },
+    {
+      "at": 585,
+      "remove": 3,
+      "insert": []
+    },
+    {
+      "at": 606,
+      "remove": 1,
+      "insert": [
+        "            if (pairs.isEmpty() || pairs.size != left.size || pairs.size != obj.size) {"
+      ]
+    },
+    {
+      "at": 669,
+      "remove": 1,
+      "insert": [
+        "            if (selections.size != gaps.size) {"
+      ]
+    },
+    {
+      "at": 704,
+      "remove": 2,
+      "insert": [
+        "            if (entries.size != gaps.size) {",
+        "                return null to \"Задание $taskNum: заполнены не все пропуски\""
+      ]
+    }
+  ],
   "composeApp/src/commonMain/kotlin/ru/mesh/expressive/feature/cdz/CdzNativeScreen.kt": [
     {
       "at": 165,
@@ -486,6 +724,59 @@
       "insert": [
         "    val aiEndpoint = if (ru.mesh.expressive.ui.screens.Extras.enabled(ru.mesh.expressive.ui.screens.Extra.CDZ))",
         "        ru.mesh.expressive.ui.screens.activeAi(viewModel.aiEndpoints) else null"
+      ]
+    },
+    {
+      "at": 200,
+      "remove": 1,
+      "insert": [
+        "                var aiResult = aiRepository.completeStreaming(endpoint, prompt) { delta ->"
+      ]
+    },
+    {
+      "at": 203,
+      "remove": 0,
+      "insert": [
+        "                val first = parseAiScriptResponse(aiResult.getOrNull().orEmpty(), tasks)",
+        "                if ((aiResult.isSuccess || aiResult.exceptionOrNull()?.message?.contains(\"пуст\", true) == true) &&",
+        "                    (first.error != null || first.answersByTaskId.size != tasks.size || first.warnings.isNotEmpty())) {",
+        "                    aiScriptText = \"Проверяю формат повторно…\"",
+        "                    val retry = aiRepository.complete(endpoint, prompt +",
+        "                        \"\\nПредыдущий ответ неполный. Верни только JSON с массивом answers. Для каждого номера от 1 до \" +",
+        "                        tasks.size + \" укажи task и непустой answer ровно один раз. Не угадывай неизвестные ответы.\")",
+        "                    val second = parseAiScriptResponse(retry.getOrNull().orEmpty(), tasks)",
+        "                    if (retry.isSuccess && second.answersByTaskId.size >= first.answersByTaskId.size) aiResult = retry",
+        "                }"
+      ]
+    },
+    {
+      "at": 218,
+      "remove": 1,
+      "insert": [
+        "                hasCachedAiResponse = parseAiScriptResponse(answer, tasks).error == null"
+      ]
+    },
+    {
+      "at": 223,
+      "remove": 1,
+      "insert": [
+        "                    ?: \"Сохранено ${report.savedCount} из ${report.totalAttempted}\" + (report.warnings.firstOrNull()?.let { \" · $it\" } ?: \"\")"
+      ]
+    }
+  ],
+  "composeApp/src/commonMain/kotlin/ru/mesh/expressive/feature/cdz/CdzSolveViewModel.kt": [
+    {
+      "at": 355,
+      "remove": 1,
+      "insert": [
+        "                totalAttempted = targetTasks.size,"
+      ]
+    },
+    {
+      "at": 409,
+      "remove": 1,
+      "insert": [
+        "            totalAttempted = targetTasks.size,"
       ]
     }
   ],
@@ -753,23 +1044,60 @@
   ],
   "composeApp/src/commonMain/kotlin/ru/mesh/expressive/ui/screens/AiSettingsSection.kt": [
     {
+      "at": 244,
+      "remove": 1,
+      "insert": [
+        "    var provider by remember(existing?.id) { mutableStateOf(if (existing == null) \"\" else \"Свой API\") }",
+        "    val preset = provider == \"OpenRouter\" || provider == \"DeepSeek\"",
+        "    var testing by remember { mutableStateOf(false) }",
+        "    var check by remember(baseUrl, apiKey, model) { mutableStateOf(\"\") }",
+        "    val uri = androidx.compose.ui.platform.LocalUriHandler.current",
+        "    val canSave = name.isNotBlank() && baseUrlValid && model.isNotBlank() && (!preset || apiKey.isNotBlank()) && !testing"
+      ]
+    },
+    {
       "at": 296,
       "remove": 0,
       "insert": [
         "                if (existing == null) {",
-        "                    androidx.compose.material3.OutlinedButton(",
-        "                        enabled = !loadingModels && apiKey.isBlank(),",
-        "                        onClick = {",
-        "                            name = \"OpenRouter Free\"",
-        "                            baseUrl = \"https://openrouter.ai/api/v1\"",
-        "                            model = \"openrouter/free\"",
-        "                            models = emptyList()",
-        "                            modelsError = null",
+        "                    Text(\"1. Выбери сервис\", style = MaterialTheme.typography.titleMedium)",
+        "                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {",
+        "                        listOf(\"OpenRouter\", \"DeepSeek\", \"Свой API\").forEach { option ->",
+        "                            FilterChip(selected = provider == option, enabled = !testing && !loadingModels,",
+        "                                onClick = {",
+        "                                    if (provider != option) {",
+        "                                        provider = option",
+        "                                        apiKey = \"\"",
+        "                                        keyVisible = false",
+        "                                        models = emptyList()",
+        "                                        modelsError = null",
+        "                                        name = option",
+        "                                        baseUrl = when (option) {",
+        "                                            \"OpenRouter\" -> \"https://openrouter.ai/api/v1\"",
+        "                                            \"DeepSeek\" -> \"https://api.deepseek.com/v1\"",
+        "                                            else -> \"\"",
+        "                                        }",
+        "                                        model = when (option) {",
+        "                                            \"OpenRouter\" -> \"openrouter/free\"",
+        "                                            \"DeepSeek\" -> \"deepseek-flash\"",
+        "                                            else -> \"\"",
+        "                                        }",
+        "                                    }",
+        "                                }, label = { Text(option) })",
         "                        }",
-        "                    ) { Text(\"Заполнить для OpenRouter Free\") }",
-        "                    Text(\"Бесплатные модели меняются. Запрос получает внешний провайдер. Нужен ключ OpenRouter.\",",
-        "                        style = MaterialTheme.typography.bodySmall)",
-        "                }"
+        "                    }",
+        "                    if (provider.isEmpty()) {",
+        "                        Text(\"OpenRouter — бесплатные модели с лимитами. DeepSeek — платный API. Для другого сервиса выбери «Свой API».\")",
+        "                        return@Column",
+        "                    }",
+        "                    if (preset) {",
+        "                        Text(\"2. Создай ключ и вставь его ниже. Адрес и модель уже выбраны.\")",
+        "                        TextButton(onClick = { uri.openUri(if (provider == \"OpenRouter\") \"https://openrouter.ai/settings/keys\" else \"https://platform.deepseek.com/api_keys\") }) {",
+        "                            Text(\"Получить ключ $provider ↗\")",
+        "                        }",
+        "                    }",
+        "                }",
+        "                if (!preset) {"
       ]
     },
     {
@@ -788,10 +1116,52 @@
       ]
     },
     {
+      "at": 327,
+      "remove": 0,
+      "insert": [
+        "                }"
+      ]
+    },
+    {
+      "at": 329,
+      "remove": 1,
+      "insert": [
+        "                    onValueChange = { apiKey = it.trim() },"
+      ]
+    },
+    {
+      "at": 367,
+      "remove": 1,
+      "insert": [
+        "                        enabled = baseUrlValid && !loadingModels && !testing,"
+      ]
+    },
+    {
       "at": 383,
       "remove": 1,
       "insert": [
         "                        Text(if (loadingModels) \"Загрузка\" else \"Найти модели\")"
+      ]
+    },
+    {
+      "at": 405,
+      "remove": 0,
+      "insert": [
+        "                Text(\"Проверка отправит короткий тестовый запрос без данных дневника. Возможна оплата по тарифу модели.\", style = MaterialTheme.typography.bodySmall)",
+        "                OutlinedButton(enabled = canSave && !loadingModels, onClick = {",
+        "                    val endpoint = AiEndpoint(name = name, baseUrl = normalizedBase, apiKey = apiKey, model = model)",
+        "                    testing = true",
+        "                    check = \"\"",
+        "                    scope.launch {",
+        "                        try {",
+        "                            val result = repository.complete(endpoint, \"Ответь одним словом OK\", \"Тест связи\")",
+        "                            if (endpoint.baseUrl == normalizeAiBaseUrl(baseUrl) && endpoint.apiKey == apiKey && endpoint.model == model)",
+        "                                check = result.fold({ if (it.isBlank()) \"Ответ пуст\" else \"Модель ответила. Нажми «Сохранить».\" },",
+        "                                    { it.message ?: \"Проверь ключ и модель\" })",
+        "                        } finally { testing = false }",
+        "                    }",
+        "                }, modifier = Modifier.fillMaxWidth()) { Text(if (testing) \"Проверяю…\" else \"Проверить подключение\") }",
+        "                if (check.isNotEmpty()) Text(check)"
       ]
     },
     {
@@ -1631,6 +2001,8 @@
       "at": 15,
       "remove": 0,
       "insert": [
+        "    @State private var checking = false",
+        "    @State private var ready = false",
         "    @StateObject private var companion = Companion.shared",
         "    @Environment(\\.scenePhase) private var phase",
         ""
@@ -1641,7 +2013,9 @@
       "remove": 2,
       "insert": [
         "        ZStack {",
-        "            ComposeView().ignoresSafeArea(.all).accessibilityHidden(companion.locked)",
+        "            if ready {",
+        "                ComposeView().ignoresSafeArea(.all).accessibilityHidden(companion.locked)",
+        "            } else { ProgressView() }",
         "            if companion.locked || phase != .active {",
         "                Color(uiColor: .systemBackground).ignoresSafeArea()",
         "                if companion.locked {",
@@ -1649,7 +2023,13 @@
         "                }",
         "            }",
         "        }",
-        "        .onAppear { if phase == .active { companion.active() } }",
+        "        .onAppear {",
+        "            if !checking {",
+        "                checking = true",
+        "                companion.restoreLogin { ready = true }",
+        "            }",
+        "            if phase == .active { companion.active() }",
+        "        }",
         "        .onChange(of: phase) { value in",
         "            if value == .background { companion.background() }",
         "            if value == .active { companion.active() }",
@@ -1672,14 +2052,14 @@
       "at": 20,
       "remove": 1,
       "insert": [
-        "    <string>1.1.1</string>"
+        "    <string>1.1</string>"
       ]
     },
     {
       "at": 22,
       "remove": 1,
       "insert": [
-        "    <string>47</string>"
+        "    <string>48</string>"
       ]
     },
     {

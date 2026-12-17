@@ -19,4 +19,4 @@ for (const [file, edits] of Object.entries(require('./edits.json'))) {
 }
 fs.cpSync('overlay','source',{recursive:true})
 fs.chmodSync('source/gradlew',0o755)
-console.log('Meshly 1.1.1 ready in source/')
+console.log('Meshly 1.1 (48) ready in source/')

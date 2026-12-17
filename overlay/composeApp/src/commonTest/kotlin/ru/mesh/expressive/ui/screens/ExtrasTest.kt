@@ -66,6 +66,21 @@ class ExtrasTest {
         assertEquals(20, android.size)
     }
 
+    @Test fun strictCdzResponses() {
+        val tasks = (1..2).map { ru.mesh.expressive.feature.cdz.CdzTask(it.toLong(),0,it,"answer/free",
+            kotlinx.serialization.json.JsonArray(emptyList()), kotlinx.serialization.json.JsonObject(emptyMap()),null) }
+        fun check(s: String) = ru.mesh.expressive.feature.cdz.parseAiScriptResponse(s,tasks)
+        for (invalid in listOf("", "{}", """{"answers":[{"answer":"42"}]}""",
+            """{"answers":[{"task":1,"answer":" "},{"task":2,"answer":null}]}""",
+            """{"answers":[{"task":1,"answer":"a"},{"task":1,"answer":"b"}]}""")) {
+            assertEquals(0,check(invalid).answersByTaskId.size)
+        }
+        val partial = check("""{"answers":[{"task":2,"answer":"42"}]}""")
+        assertEquals(setOf(2L),partial.answersByTaskId.keys)
+        assertEquals(2, partial.totalInScript)
+        assertEquals(true, partial.warnings.any { it.contains("1") })
+    }
+
     @Test fun diffAndWeight() {
         assertEquals(listOf("4 → 5","+ A"),differences(mapOf("mark" to "4"),mapOf("mark" to "5","task" to "A")))
         assertEquals("4,25",listOf(MarkItem(value=4,weight=3.0),MarkItem(value=5),MarkItem(value=1,isPoint=true)).meanLabel())
